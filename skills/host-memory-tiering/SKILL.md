@@ -47,6 +47,18 @@ description: 受限显存下的主机内存分层：KV 进内存（pinned host K
 
 详见 `references/expert-residency.md`。
 
+## 三、大型辅助表与 MoE 联合布局
+
+除了 KV 和专家，还要检查逐层 embedding、n-gram/suffix 表等随模型或容量增长的大型辅助结构。把不处于每 token 关键计算路径的大表放主机内存，可能一次释放数 GiB 显存；代价是启动、prefill 或查表传输，必须分解测量。
+
+- **加载方式要与缓存路径匹配**：某些引擎只有在主机专家被锁定（如 `mlock`）时才支持设备侧专家缓存查找和异步填充。`mmap`、`mlock`、lazy load 的组合必须查实际代码和日志，不能只看进程 RSS。
+- **联合扫描而不是单参数极大化**：CPU MoE 层数、GPU cache、KV 容量和 chunk workspace 共用一张显存预算。更多 CPU 层会释放显存，却也增加主机流量；更大 cache 可能挤占 KV 或触发系统内存回退。
+- **按负载选平衡点**：短 decode、长输入 TTFT/prefill 可能对同一 cache 容量给出相反排序。至少报 short/code/digits 或真实业务分布，并用目标长度长输入复核。
+- **miss 的 CPU 计算比例单独校准**：把 miss 分给 CPU 不一定更快；CPU 与 GPU 竞争内存带宽时，share 增大可能显著回退。
+- **Windows WDDM 诊断**：整卡剩余显存接近零时，即使进程没有 OOM，也可能发生系统内存回退与 PCIe 分页。记录分配后最低剩余显存、KV/权重实际落点和启动日志，不以“能启动”判断配置可用。
+
+适配案例：`case-llama-cpp-qwen4-4090/technical-guide.md` 的 PLE + CPU MoE + GPU cache 联合布局。
+
 ## 小卡实测结果（案例，口径与发布材料一致）
 
 | 显存预算 | 配置（32K 上下文，chunk128） | 整卡占用 | decode |

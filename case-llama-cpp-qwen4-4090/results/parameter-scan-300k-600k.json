@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "evidence_level": "historical-measurement",
+  "quality_status": "smoke",
+  "runs_per_configuration": 3,
+  "aggregation": "median; decode and TTFT medians are independent",
+  "decode_order": ["short", "code", "digits"],
+  "ttft_order": ["short", "code", "digits"],
+  "configurations": [
+    {"context_capacity":307200,"cpu_moe_layers":20,"moe_cache_mib":8192,"draft_n":6,"vram_used_mib":23943,"decode_tps":[187.6,189.4,172.4],"warm_ttft_ms":[94,79,78],"cold_ttft_ms":[1032,203,172]},
+    {"context_capacity":307200,"cpu_moe_layers":25,"moe_cache_mib":8192,"draft_n":6,"vram_used_mib":22592,"decode_tps":[319.4,294.9,240.2],"warm_ttft_ms":[78,78,78],"cold_ttft_ms":[438,140,125],"selected":true},
+    {"context_capacity":307200,"cpu_moe_layers":30,"moe_cache_mib":8192,"draft_n":6,"vram_used_mib":20616,"decode_tps":[318.3,283.4,242.1],"warm_ttft_ms":[78,93,94],"cold_ttft_ms":[484,172,141]},
+    {"context_capacity":307200,"cpu_moe_layers":35,"moe_cache_mib":8192,"draft_n":6,"vram_used_mib":18533,"decode_tps":[302.1,273.6,238.4],"warm_ttft_ms":[78,78,94],"cold_ttft_ms":[469,157,188]},
+    {"context_capacity":307200,"cpu_moe_layers":25,"moe_cache_mib":6144,"draft_n":6,"vram_used_mib":20632,"decode_tps":[320.8,282.1,236.9],"warm_ttft_ms":[79,79,79],"cold_ttft_ms":[422,141,141]},
+    {"context_capacity":307200,"cpu_moe_layers":25,"moe_cache_mib":10240,"draft_n":6,"vram_used_mib":23968,"decode_tps":[365.0,261.6,243.4],"warm_ttft_ms":[78,78,78],"cold_ttft_ms":[453,141,125]},
+    {"context_capacity":307200,"cpu_moe_layers":30,"moe_cache_mib":10240,"draft_n":6,"vram_used_mib":22559,"decode_tps":[368.4,259.8,240.9],"warm_ttft_ms":[94,78,78],"cold_ttft_ms":[593,156,140]},
+    {"context_capacity":307200,"cpu_moe_layers":30,"moe_cache_mib":12288,"draft_n":6,"vram_used_mib":23900,"decode_tps":[356.1,261.5,232.7],"warm_ttft_ms":[94,94,79],"cold_ttft_ms":[531,157,125]},
+    {"context_capacity":307200,"cpu_moe_layers":25,"moe_cache_mib":8192,"draft_n":4,"vram_used_mib":22828,"decode_tps":[277.3,267.8,232.5],"warm_ttft_ms":[93,79,78],"cold_ttft_ms":[437,140,125]},
+    {"context_capacity":307200,"cpu_moe_layers":25,"moe_cache_mib":8192,"draft_n":7,"vram_used_mib":22790,"decode_tps":[312.2,301.8,222.1],"warm_ttft_ms":[93,78,109],"cold_ttft_ms":[484,156,125]},
+    {"context_capacity":307200,"cpu_moe_layers":25,"moe_cache_mib":10240,"draft_n":4,"vram_used_mib":24019,"decode_tps":[245.7,217.6,223.6],"warm_ttft_ms":[93,94,93],"cold_ttft_ms":[547,156,141]},
+    {"context_capacity":307200,"cpu_moe_layers":25,"moe_cache_mib":10240,"draft_n":7,"vram_used_mib":24064,"decode_tps":[394.7,261.0,215.2],"warm_ttft_ms":[94,79,78],"cold_ttft_ms":[547,156,156]},
+    {"context_capacity":614400,"cpu_moe_layers":25,"moe_cache_mib":8192,"draft_n":6,"vram_used_mib":24031,"decode_tps":[299.0,282.8,223.8],"warm_ttft_ms":[94,94,110],"cold_ttft_ms":[453,141,141]},
+    {"context_capacity":614400,"cpu_moe_layers":30,"moe_cache_mib":8192,"draft_n":6,"vram_used_mib":23103,"decode_tps":[312.7,284.3,236.7],"warm_ttft_ms":[94,94,93],"cold_ttft_ms":[500,172,141]},
+    {"context_capacity":614400,"cpu_moe_layers":35,"moe_cache_mib":8192,"draft_n":6,"vram_used_mib":21070,"decode_tps":[299.4,268.6,234.5],"warm_ttft_ms":[93,94,78],"cold_ttft_ms":[532,156,187]},
+    {"context_capacity":614400,"cpu_moe_layers":25,"moe_cache_mib":6144,"draft_n":6,"vram_used_mib":23188,"decode_tps":[316.3,285.4,236.1],"warm_ttft_ms":[78,94,78],"cold_ttft_ms":[453,157,172]},
+    {"context_capacity":614400,"cpu_moe_layers":30,"moe_cache_mib":6144,"draft_n":6,"vram_used_mib":21109,"decode_tps":[312.3,260.3,225.6],"warm_ttft_ms":[78,78,110],"cold_ttft_ms":[500,172,188]},
+    {"context_capacity":614400,"cpu_moe_layers":30,"moe_cache_mib":10240,"draft_n":6,"vram_used_mib":24017,"decode_tps":[352.9,251.5,223.2],"warm_ttft_ms":[93,79,93],"cold_ttft_ms":[578,187,157]},
+    {"context_capacity":614400,"cpu_moe_layers":35,"moe_cache_mib":10240,"draft_n":6,"vram_used_mib":23069,"decode_tps":[360.7,296.1,228.3],"warm_ttft_ms":[94,94,94],"cold_ttft_ms":[578,187,141],"selected":true},
+    {"context_capacity":614400,"cpu_moe_layers":35,"moe_cache_mib":10240,"draft_n":4,"vram_used_mib":23083,"decode_tps":[285.5,257.1,225.1],"warm_ttft_ms":[78,94,109],"cold_ttft_ms":[562,188,156]},
+    {"context_capacity":614400,"cpu_moe_layers":35,"moe_cache_mib":10240,"draft_n":7,"vram_used_mib":23123,"decode_tps":[382.4,303.5,213.2],"warm_ttft_ms":[78,94,94],"cold_ttft_ms":[578,188,141]}
+  ],
+  "common": {
+    "main_quantization": "UD-IQ4_XS",
+    "kv_type": "q4_0/q4_0",
+    "draft_quantization": "Q8_0",
+    "parallel": 1,
+    "temperature": 0,
+    "gpu_total_mib": 24564
+  },
+  "selection_notes": [
+    "At 300K/25 layers, cache 10240 MiB improved short geometric mean by about 0.9% but code fell from 294.9 to 261.6 tok/s; 86K TTFT increased by 1.500 s.",
+    "At 600K, n=7 improved geometric mean by about 0.3% but digits fell about 6.6%."
+  ]
+}

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Qwen4 推理引擎看板</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">Q</div>
+      <div>
+        <h1>Qwen4 Engine Console</h1>
+        <p>llama.cpp 实时运行监控</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div id="connection" class="connection offline"><span class="status-dot"></span><span id="connection-text">正在连接</span></div>
+      <label>刷新
+        <select id="refresh-rate">
+          <option value="1000">1 秒</option>
+          <option value="2000" selected>2 秒</option>
+          <option value="5000">5 秒</option>
+          <option value="10000">10 秒</option>
+        </select>
+      </label>
+      <button id="pause" type="button">暂停</button>
+      <a href="http://127.0.0.1:8082/health" target="_blank" rel="noreferrer">API</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="model-strip panel">
+      <div class="model-main">
+        <span class="eyebrow">当前模型</span>
+        <strong id="model-name">等待引擎数据</strong>
+        <span id="model-meta">--</span>
+      </div>
+      <div class="model-facts">
+        <div><span>引擎</span><strong>llama.cpp</strong></div>
+        <div><span>构建</span><strong id="build">--</strong></div>
+        <div><span>进程</span><strong id="process">--</strong></div>
+        <div><span>运行时间</span><strong id="uptime">--</strong></div>
+        <div><span>最后采样</span><strong id="sample-time">--</strong></div>
+      </div>
+    </section>
+
+    <div id="notice" class="notice hidden"></div>
+
+    <section id="experiment-panel" class="panel experiment-panel hidden" aria-label="实验协议与质量门">
+      <div class="panel-heading">
+        <div><h2>实验协议与质量门</h2><p id="experiment-path">e2e-iter 实验输出</p></div>
+        <strong id="experiment-gate" class="gate-badge">未判定</strong>
+      </div>
+      <div class="experiment-facts">
+        <div><span>实验</span><strong id="experiment-id">--</strong></div>
+        <div><span>比较类型</span><strong id="experiment-type">--</strong></div>
+        <div><span>容量 / 实际输入</span><strong id="experiment-context">--</strong></div>
+        <div><span>质量状态</span><strong id="experiment-quality">--</strong></div>
+        <div><span>筛选 / 噪声</span><strong id="experiment-screen">--</strong></div>
+        <div><span>运行进度</span><strong id="experiment-progress">--</strong></div>
+      </div>
+      <div class="experiment-columns">
+        <div>
+          <h3>基线 → 候选</h3>
+          <div class="table-wrap"><table><thead><tr><th>对比</th><th>结论</th><th>收益</th><th>稳健胜</th><th>配对胜率</th><th>质量</th></tr></thead><tbody id="experiment-comparisons"></tbody></table></div>
+        </div>
+        <div>
+          <h3>最近请求</h3>
+          <div class="table-wrap"><table><thead><tr><th>臂 / 负载</th><th>角色</th><th>TTFT</th><th>Prefill</th><th>Decode</th><th>质量</th></tr></thead><tbody id="experiment-runs"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="metric-grid" aria-label="核心指标">
+      <article class="metric-card panel accent-green"><div class="metric-label">Decode 吞吐</div><div class="metric-value"><span id="decode-tps">--</span><small>tok/s</small></div><div class="metric-foot">相邻采样区间平均</div></article>
+      <article class="metric-card panel accent-blue"><div class="metric-label">Prefill 吞吐</div><div class="metric-value"><span id="prompt-tps">--</span><small>tok/s</small></div><div class="metric-foot">提示词处理速度</div></article>
+      <article class="metric-card panel accent-violet"><div class="metric-label">DFlash 接受率</div><div class="metric-value"><span id="draft-rate">--</span><small>%</small></div><div class="metric-foot" id="draft-total">-- / -- tokens</div></article>
+      <article class="metric-card panel accent-cyan"><div class="metric-label">上下文高水位</div><div class="metric-value"><span id="context-used">--</span><small id="context-unit">tokens</small></div><div class="metric-foot" id="context-total">容量 --</div></article>
+      <article class="metric-card panel accent-green"><div class="metric-label">GPU 利用率</div><div class="metric-value"><span id="gpu-util">--</span><small>%</small></div><div class="metric-foot" id="gpu-clock">SM -- MHz</div></article>
+      <article class="metric-card panel accent-amber"><div class="metric-label">显存占用</div><div class="metric-value"><span id="vram-used">--</span><small>GiB</small></div><div class="metric-foot" id="vram-total">总量 --</div></article>
+      <article class="metric-card panel accent-red"><div class="metric-label">GPU 温度</div><div class="metric-value"><span id="gpu-temp">--</span><small>°C</small></div><div class="metric-foot" id="gpu-fan">风扇 --</div></article>
+      <article class="metric-card panel accent-amber"><div class="metric-label">GPU 功耗</div><div class="metric-value"><span id="gpu-power">--</span><small>W</small></div><div class="metric-foot" id="gpu-power-limit">功耗上限 --</div></article>
+      <article class="metric-card panel accent-blue"><div class="metric-label">活跃请求</div><div class="metric-value"><span id="active-requests">--</span><small id="queued-requests">/ -- 排队</small></div><div class="metric-foot" id="slots-total">-- slots</div></article>
+      <article class="metric-card panel accent-cyan"><div class="metric-label">CPU 利用率</div><div class="metric-value"><span id="cpu-util">--</span><small>%</small></div><div class="metric-foot" id="engine-cpu">引擎进程 --</div></article>
+      <article class="metric-card panel accent-violet"><div class="metric-label">系统内存</div><div class="metric-value"><span id="ram-used">--</span><small>GiB</small></div><div class="metric-foot" id="ram-total">总量 --</div></article>
+      <article class="metric-card panel accent-blue"><div class="metric-label">累计生成</div><div class="metric-value"><span id="generated-total">--</span><small>tokens</small></div><div class="metric-foot" id="decode-calls">-- decode calls</div></article>
+    </section>
+
+    <section class="chart-grid">
+      <article class="chart-panel panel panel-wide">
+        <div class="panel-heading"><div><h2>引擎吞吐</h2><p>llama.cpp 服务指标</p></div><div class="legend"><span class="green">Decode</span><span class="blue">Prefill</span></div></div>
+        <div id="throughput-chart" class="chart"></div>
+      </article>
+      <article class="chart-panel panel">
+        <div class="panel-heading"><div><h2>GPU 利用率</h2><p>计算与显存控制器</p></div><div class="legend"><span class="green">GPU</span><span class="cyan">Memory</span></div></div>
+        <div id="gpu-chart" class="chart"></div>
+      </article>
+      <article class="chart-panel panel">
+        <div class="panel-heading"><div><h2>显存</h2><p>RTX 4090 已用显存</p></div><strong id="vram-chart-value" class="heading-value">-- GiB</strong></div>
+        <div id="vram-chart" class="chart"></div>
+      </article>
+      <article class="chart-panel panel">
+        <div class="panel-heading"><div><h2>主机负载</h2><p>CPU 与系统内存</p></div><div class="legend"><span class="blue">CPU</span><span class="violet">RAM</span></div></div>
+        <div id="host-chart" class="chart"></div>
+      </article>
+      <article class="chart-panel panel">
+        <div class="panel-heading"><div><h2>DFlash 区间接受率</h2><p>相邻采样间的草稿接受比例</p></div><strong id="accept-chart-value" class="heading-value">--</strong></div>
+        <div id="accept-chart" class="chart"></div>
+      </article>
+      <article class="chart-panel panel">
+        <div class="panel-heading"><div><h2>GPU 功耗</h2><p>板卡实时功耗</p></div><strong id="power-chart-value" class="heading-value">-- W</strong></div>
+        <div id="power-chart" class="chart"></div>
+      </article>
+      <article class="chart-panel panel">
+        <div class="panel-heading"><div><h2>GPU 温度</h2><p>核心温度</p></div><strong id="temp-chart-value" class="heading-value">-- °C</strong></div>
+        <div id="temp-chart" class="chart"></div>
+      </article>
+    </section>
+
+    <section class="panel log-panel">
+      <div class="log-header">
+        <div><h2>实时日志</h2><p id="log-path">llama-server 控制台输出</p></div>
+        <div class="log-controls">
+          <select id="log-source" aria-label="日志来源"><option value="engine">引擎日志</option><option value="proxy">代理日志</option></select>
+          <select id="log-level" aria-label="日志级别"><option value="all">全部级别</option><option value="error">错误</option><option value="warn">警告</option><option value="perf">性能</option></select>
+          <input id="log-search" type="search" placeholder="搜索日志" aria-label="搜索日志">
+          <label class="follow-label"><input id="log-follow" type="checkbox" checked> 跟随</label>
+          <button id="log-clear" type="button">清空视图</button>
+        </div>
+      </div>
+      <div id="log-view" class="log-view" role="log" aria-live="polite"><div class="log-empty">正在读取日志...</div></div>
+      <div class="log-status"><span id="log-count">0 行</span><span id="log-updated">--</span></div>
+    </section>
+
+    <section class="detail-grid">
+      <article class="panel detail-panel">
+        <div class="panel-heading"><div><h2>引擎配置</h2><p>来自进程启动参数与 /props</p></div></div>
+        <dl id="engine-config" class="config-list"></dl>
+      </article>
+      <article class="panel detail-panel">
+        <div class="panel-heading"><div><h2>硬件与进程</h2><p>来自 nvidia-smi 与操作系统</p></div></div>
+        <dl id="hardware-config" class="config-list"></dl>
+      </article>
+      <article class="panel detail-panel">
+        <div class="panel-heading"><div><h2>推理槽位</h2><p>当前请求与上下文状态</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Slot</th><th>状态</th><th>Task</th><th>Prompt</th><th>已生成</th><th>投机</th></tr></thead><tbody id="slots-body"></tbody></table></div>
+      </article>
+    </section>
+  </main>
+  <footer>数据保留在当前页面会话 · 仅监听本地回环地址 · 不采集提示词或生成内容</footer>
+  <script src="/app.js"></script>
+</body>
+</html>

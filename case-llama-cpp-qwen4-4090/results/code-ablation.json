@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "evidence_level": "historical-measurement",
+  "quality_status": "smoke",
+  "cuda_async_handoff": {
+    "comparison_type": "single-factor",
+    "off_switch": "LLAMA_DFLASH_ASYNC=0",
+    "content_and_reasoning_equal": true,
+    "draft_acceptance_equal": true,
+    "rows": [
+      {"context_capacity": 32768, "prompt": "short", "baseline_tps": 309.0, "candidate_tps": 310.9, "improvement_pct": 0.6},
+      {"context_capacity": 32768, "prompt": "code", "baseline_tps": 289.3, "candidate_tps": 291.5, "improvement_pct": 0.8},
+      {"context_capacity": 32768, "prompt": "digits", "baseline_tps": 241.1, "candidate_tps": 243.4, "improvement_pct": 1.0},
+      {"context_capacity": 1048576, "prompt": "short", "baseline_tps": 282.7, "candidate_tps": 284.5, "improvement_pct": 0.6},
+      {"context_capacity": 1048576, "prompt": "code", "baseline_tps": 258.8, "candidate_tps": 261.6, "improvement_pct": 1.1},
+      {"context_capacity": 1048576, "prompt": "digits", "baseline_tps": 215.1, "candidate_tps": 220.1, "improvement_pct": 2.3}
+    ]
+  },
+  "compact_lattice": {
+    "comparison_type": "single-factor",
+    "content_and_reasoning_equal": true,
+    "rows": [
+      {"context_capacity": 32768, "prompt": "short", "baseline_tps": 320.0, "candidate_tps": 316.6, "improvement_pct": -1.1},
+      {"context_capacity": 32768, "prompt": "code", "baseline_tps": 288.6, "candidate_tps": 297.0, "improvement_pct": 2.9},
+      {"context_capacity": 32768, "prompt": "digits", "baseline_tps": 241.7, "candidate_tps": 245.8, "improvement_pct": 1.7},
+      {"context_capacity": 1048576, "prompt": "short", "baseline_tps": 268.2, "candidate_tps": 276.3, "improvement_pct": 3.0},
+      {"context_capacity": 1048576, "prompt": "code", "baseline_tps": 253.4, "candidate_tps": 253.0, "improvement_pct": -0.1},
+      {"context_capacity": 1048576, "prompt": "digits", "baseline_tps": 212.5, "candidate_tps": 217.1, "improvement_pct": 2.2}
+    ]
+  },
+  "qsa_fusions": {
+    "comparison_type": "combined-recipe",
+    "context_capacity": 1048576,
+    "prompt_tokens": 21564,
+    "fused_topk_mask_and_kv_row_list_disabled_together_for_baseline": true,
+    "baseline": {"prefill_tps": 43.0, "decode_tps": 0.308},
+    "candidate": {"prefill_tps": 991.0, "decode_tps": 74.3},
+    "speedup": {"prefill": 23.0, "decode": 241.3},
+    "recovery_code_correct_in_both_arms": true
+  },
+  "dflash_feature_capture": {
+    "comparison_type": "single-factor",
+    "rows": [
+      {"prompt": "short", "hc_stream_mean_acceptance_pct": 84.48, "attention_mixer_acceptance_pct": 85.97},
+      {"prompt": "code", "hc_stream_mean_acceptance_pct": 53.70, "attention_mixer_acceptance_pct": 75.79},
+      {"prompt": "digits", "hc_stream_mean_acceptance_pct": 23.74, "attention_mixer_acceptance_pct": 64.09}
+    ]
+  },
+  "limitations": [
+    "Historical runs did not archive the complete n>=6 ABBA runs.jsonl required by the current release gate.",
+    "Small differences must be rechecked against a measured noise floor before a new release."
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "evidence_level": "historical-measurement",
+  "quality_status": "smoke",
+  "engine_commit": "5cd85ebe7d1c7bf136c5aa3c2727b0324128b9b4",
+  "method": {
+    "runs_per_prompt": 3,
+    "aggregation": "median",
+    "concurrency": 1,
+    "temperature": 0,
+    "cache_state": "same-process-warm-with-cold-run-included-in-median",
+    "output_tokens": {"short": 128, "code": 256, "digits": 128}
+  },
+  "baselines_without_speculation": {
+    "32768": {"short": 137.0, "code": 137.0, "digits": 137.0},
+    "1048576": {"short": 66.0, "code": 47.0, "digits": 36.0}
+  },
+  "final": [
+    {
+      "context_capacity": 32768,
+      "cpu_moe_layers": 20,
+      "moe_cache_mib": 8192,
+      "draft_n": 6,
+      "decode_tps": {"short": 313.2, "code": 296.4, "digits": 244.3},
+      "warm_ttft_ms": {"short": null, "code": null, "digits": null},
+      "cold_ttft_ms": {"short": null, "code": null, "digits": null},
+      "startup_vram_mib": 22528,
+      "startup_vram_approximate": true
+    },
+    {
+      "context_capacity": 307200,
+      "cpu_moe_layers": 25,
+      "moe_cache_mib": 8192,
+      "draft_n": 6,
+      "decode_tps": {"short": 319.4, "code": 294.9, "digits": 240.2},
+      "warm_ttft_ms": {"short": 78, "code": 78, "digits": 78},
+      "cold_ttft_ms": {"short": 438, "code": 140, "digits": 125},
+      "startup_vram_mib": 22592,
+      "startup_vram_approximate": false
+    },
+    {
+      "context_capacity": 614400,
+      "cpu_moe_layers": 35,
+      "moe_cache_mib": 10240,
+      "draft_n": 6,
+      "decode_tps": {"short": 360.7, "code": 296.1, "digits": 228.3},
+      "warm_ttft_ms": {"short": 94, "code": 94, "digits": 94},
+      "cold_ttft_ms": {"short": 578, "code": 187, "digits": 141},
+      "startup_vram_mib": 23069,
+      "startup_vram_approximate": false
+    },
+    {
+      "context_capacity": 1048576,
+      "cpu_moe_layers": 35,
+      "moe_cache_mib": 8192,
+      "draft_n": 6,
+      "decode_tps": {"short": 280.3, "code": 252.9, "digits": 222.5},
+      "warm_ttft_ms": {"short": null, "code": null, "digits": null},
+      "cold_ttft_ms": {"short": null, "code": null, "digits": null},
+      "startup_vram_mib": 24064,
+      "startup_vram_approximate": true
+    }
+  ],
+  "notes": [
+    "Short prompts were used for every capacity; allocated context capacity is not actual prompt length.",
+    "Configurations and measurement rounds differ, so this is not a pure context-length scaling curve.",
+    "A null TTFT means not collected, never zero."
+  ]
+}

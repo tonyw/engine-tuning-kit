@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "name": "qwen4-35b-a3b-300k-rtx4090",
+  "engine": "llama-server",
+  "engine_commit": "5cd85ebe7d1c7bf136c5aa3c2727b0324128b9b4",
+  "context_capacity": 307200,
+  "arguments": [
+    "-m", "<UD-IQ4_XS_GGUF>",
+    "--model-draft", "<DFLASH2_Q8_0_GGUF>",
+    "-ngl", "99",
+    "-c", "307200",
+    "--cache-type-k", "q4_0",
+    "--cache-type-v", "q4_0",
+    "--parallel", "1",
+    "--load-mode", "mlock",
+    "--lazy-mode", "off",
+    "--override-tensor", "per_layer_token_embd.weight=CPU",
+    "--n-cpu-moe", "25",
+    "--moe-cache-mib", "8192",
+    "--spec-type", "draft-dflash2",
+    "--spec-draft-n-max", "6",
+    "--flash-attn", "on",
+    "--kv-unified",
+    "--metrics"
+  ],
+  "environment": {},
+  "quality_status": "smoke",
+  "source_results": "../results/parameter-scan-300k-600k.json"
+}

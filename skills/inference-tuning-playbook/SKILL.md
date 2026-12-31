@@ -22,9 +22,11 @@ description: 通用 LLM 推理引擎性能调优方法与工作流。适用于�
 ## 六阶段工作流
 
 ### 0. 冻结基线与约束
-- 记录：工件版本/哈希、量化格式、KV 精度与容量、上下文长度、语料与温度、并发数、冷/暖、投机配置、GPU/驱动/引擎版本。
-- 明确红线：显存/内存上限、质量门、逐位一致要求、是否允许有损、是否需要兼容已有功能。
-- 模板：`templates/baseline-record.md`。
+- 先写实验任务书：假设、唯一变量或组合配方、目标路径占比、预期收益、负载权重、最小可测收益与停止条件。
+- 记录：引擎 commit、dirty diff SHA、二进制/模型/draft SHA、量化格式、KV 精度与容量、上下文长度、语料与温度、并发数、冷/暖、投机配置、GPU/驱动/引擎版本。
+- 分开记录**分配上下文容量**与**实际 prompt token**；容量可启动、实际长度可运行、目标长度质量通过是三个独立结论。
+- 明确红线：显存/内存上限、质量门、逐位一致要求、decode/TTFT 允许回退、是否允许有损、是否需要兼容已有功能。
+- 模板：`templates/experiment-brief.md`、`templates/baseline-record.md`。
 
 ### 1. 拆瓶颈
 按负载分线诊断，先看大块时间去哪，再看单项占比：
@@ -54,11 +56,14 @@ description: 通用 LLM 推理引擎性能调优方法与工作流。适用于�
 - 噪声底来自**同配置重复**，不是单对 A/B 的差值。
 - 汇总中位数与 p10/p90；稳健胜要求区间不重叠；配对符号接近 0.5 判存疑并加样本。
 - 隔离：测量驱动不经过被测引擎；每臂重置状态；受控请求、无其他负载。
-- 工具与模板：`templates/ab-experiment-log.md`、`references/measurement-and-gates.md`。
+- 工具与模板：`tools/e2e-iter/`、`templates/ab-experiment-log.md`、`references/measurement-and-gates.md`。
+- **fast/slow 分离**：fast n≥3 只淘汰或产生 candidate；slow n≥6 才能 keep。噪声 >10% 标 NOISY，>20% PAUSE。
+- 预先定义主指标与 SLO；decode、TTFT、prefill、总墙钟和显存冲突时报告 Pareto 位置与负载权重，不用单一最高值覆盖回退。
 
 ### 4. 正确性与质量门
-- 无损项：输出逐字节/双 SHA 一致，或顶层 logits 逐位一致（固定路径与舍入）。
+- 无损项：输出逐字节/正文与 reasoning 双 SHA 一致，或顶层 logits 逐位一致（固定路径与舍入）。
 - 有损项：跑配对质量集（PPL / 检索 / pass@1 等），记录翻转样本，显式标注“有损、可选、默认关闭”。
+- 质量状态按 `not-run → smoke → candidate → release` 记录；单次检索属于 smoke，不能越过 candidate/release 证据。
 - 正负控：每个测量都设计“怎么变红”；至少一个正例稳过、一个负例被拒。
 
 ### 5. 落地与回归

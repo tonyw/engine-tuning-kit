@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "experiment_id": "qwen4-32k-dflash-n6-vs-n7",
+  "parent_experiment_id": null,
+  "hypothesis": "DFlash2 n=7 improves decode without exceeding the workload regression guardrail.",
+  "comparison_type": "single-factor",
+  "artifact": {
+    "engine_commit": "record-me",
+    "source_diff_sha256": "record-me",
+    "binary_sha256": "record-me",
+    "model_sha256": ["record-each-shard"],
+    "draft_sha256": "record-me"
+  },
+  "model": "qwen4",
+  "scenario": {
+    "context_capacity": 32768,
+    "prompt_tokens": 12,
+    "output_tokens": 128,
+    "concurrency": 1,
+    "cache_state": "warm",
+    "sampling": {
+      "temperature": 0
+    }
+  },
+  "arms": [
+    {
+      "arm_id": "n6",
+      "role": "baseline",
+      "endpoint": "http://127.0.0.1:8082",
+      "expected_props": {}
+    },
+    {
+      "arm_id": "n7",
+      "role": "candidate",
+      "endpoint": "http://127.0.0.1:8084",
+      "expected_props": {}
+    }
+  ],
+  "prompts": [
+    {
+      "prompt_id": "short",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Count from 1 to 50, separated by commas."
+        }
+      ],
+      "max_tokens": 128
+    },
+    {
+      "prompt_id": "code",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Write a Python function to compute fibonacci numbers using dynamic programming. Only output the code."
+        }
+      ],
+      "max_tokens": 256
+    },
+    {
+      "prompt_id": "digits",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Print the digits of pi from position 1 to 200, separated by spaces."
+        }
+      ],
+      "max_tokens": 128
+    }
+  ],
+  "measurement": {
+    "schedule": "abba",
+    "runs": 6,
+    "warmup": 1,
+    "cold_start": false,
+    "unique_nonce": false,
+    "timeout_s": 180
+  },
+  "quality": {
+    "status": "smoke",
+    "mode": "exact-output",
+    "release_passed": false
+  },
+  "thresholds": {
+    "min_robust_wins": 1,
+    "min_sign_fraction": 0.55
+  },
+  "output_dir": "results/qwen4-32k-dflash-n6-vs-n7"
+}
